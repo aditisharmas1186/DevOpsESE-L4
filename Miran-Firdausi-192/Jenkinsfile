@@ -1,0 +1,32 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    echo "Building SmartCalc Docker image..."
+                    sh 'docker build -t smartcalc-service:latest .'
+                }
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                script {
+                    echo "Running tests using pytest..."
+                    sh 'docker run --rm smartcalc-service:latest'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ All tests passed successfully!'
+        }
+        failure {
+            echo '❌ Tests failed. Check the output above for details.'
+        }
+    }
+}
