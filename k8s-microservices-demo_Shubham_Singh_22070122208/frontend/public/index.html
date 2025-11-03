@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHub - Library Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 BookHub</h1>
+            <p class="subtitle">Library Management System</p>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Frontend:</span>
+                <span id="frontend-status" class="status-badge">Checking...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Backend:</span>
+                <span id="backend-status" class="status-badge">Checking...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Database:</span>
+                <span id="db-status" class="status-badge">Checking...</span>
+            </div>
+        </div>
+
+        <div class="book-form">
+            <h2>Add New Book</h2>
+            <form id="bookForm">
+                <input type="text" id="title" placeholder="Title" required>
+                <input type="text" id="author" placeholder="Author" required>
+                <input type="text" id="isbn" placeholder="ISBN (optional)">
+                <input type="number" id="published_year" placeholder="Published Year (optional)">
+                <button type="submit">Add Book</button>
+            </form>
+        </div>
+
+        <div class="books-section">
+            <h2>Book Collection</h2>
+            <button id="refreshBtn" class="refresh-btn">Refresh</button>
+            <div id="books-list" class="books-list">
+                <p>Loading books...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
