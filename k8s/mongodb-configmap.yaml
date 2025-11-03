@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-config
+  namespace: bookhub
+data:
+  MONGODB_HOST: mongodb-service
+  MONGODB_PORT: "27017"
+
