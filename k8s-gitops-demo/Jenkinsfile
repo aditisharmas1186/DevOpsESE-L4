@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    environment {
+        APP = "polling-app"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Set target') {
+            steps {
+                script {
+                    if (env.BRANCH_NAME == 'dev') {
+                        env.TARGET = "clusters/dev"
+                        env.KUBECONFIG_CRED = "kubeconfig-dev"
+                    } else if (env.BRANCH_NAME == 'prod') {
+                        env.TARGET = "clusters/prod"
+                        env.KUBECONFIG_CRED = "kubeconfig-prod"
+                    } else {
+                        error "Unsupported branch: ${env.BRANCH_NAME}. Must be dev or prod."
+                    }
+
+                    echo "Branch detected: ${env.BRANCH_NAME}"
+                    echo "Target overlay: ${env.TARGET}"
+                }
+            }
+        }
+
+        stage('Apply kustomize') {
+            steps {
+                withCredentials([file(credentialsId: "${env.KUBECONFIG_CRED}", variable: 'KUBECONFIG_FILE')]) {
+                    sh '''
+                        export KUBECONFIG="${KUBECONFIG_FILE}"
+                        echo "Using kubeconfig: ${KUBECONFIG_FILE}"
+
+                        cd ${WORKSPACE}
+                        echo "Deploying ${APP} using overlay ${TARGET}"
+
+                        kubectl version --client
+                        kubectl config current-context
+                        kubectl apply -k ${WORKSPACE}/${TARGET}
+                        kubectl rollout status deployment/${APP} --timeout=60s || true
+                        kubectl get deploy,svc -l app=${APP} -o wide
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Deployment succeeded for ${env.BRANCH_NAME}."
+        }
+        failure {
+            echo "Deployment failed for ${env.BRANCH_NAME}."
+        }
+    }
+}
